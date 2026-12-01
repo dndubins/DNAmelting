@@ -4,7 +4,7 @@
 #The bottom of the script allows you to simulate different heating and cooling
 #curve rates to predict the change in hysteresis.
 #Date: Jan 17, 2026
-#Last Updated: 08-Nov-26
+#Last Updated: 01-Dec-26
 #Platform: R-Studio 2026.01.0 Build 392, on R version 4.5.2
 #With Assistance From: ChatGPT Luna 5.6, Claude.AI Sonnet 5
 #External Libraries used: deSolve
@@ -133,7 +133,14 @@ lines(spline(CC$Temperature, CC_UpperBLfit), col="blue")
 ###### END OF COOLING CURVE BASELINE FITTING HERE ######
 
 #Examine the heating curve and the cooling curve with baselines together:
-plot(HC$Temperature,HC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="red")
+plot(HC$Temperature,
+     HC$Abs,main="Absorbance vs. Temperature", 
+     xlab="Temperature (°C)", 
+     ylab = "OD", 
+     col="red",
+     xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature)),
+     ylim=c(min(HC$Abs,CC$Abs),max(HC$Abs,CC$Abs))
+     )
 lines(spline(HC$Temperature, HC_LowerBLfit), col="red")
 lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 points(CC$Temperature,CC$Abs, col="blue")
@@ -335,6 +342,7 @@ p0
 # Manually change the guesses inside the function below for Tm, DH, ln_kref, and Ea_off:
 p0 <- c(Tm = 57.4, DH = -0.54,
         ln_kref = -5.9, Ea_off = 0.32)
+
 # Now execute CHECKPOINT 7 (visualize the refined guesses).
 
 ##########################################################
@@ -490,7 +498,7 @@ Ea_on <- unname(DH + Ea_off)
 Tm_K <- Tm + 273.15
 ln_k0_on <- unname(log(4/Ct) + DH*1000/(R*Tm_K) + ln_k0_off)
 
-# --- Summary table ---
+# --- Summary Table Setup ---
 
 koff_report <- exp(ln_kref_report)   # s^-1 at Tref_report
 
@@ -523,8 +531,6 @@ se_ln_kon_r <- se_of(c(-DH_J/(R*Tm_K_u^2),                    # d/dTm
                        1,                                     # d/dln_kref
                        1e6/R * (1/Tref_fit - 1/Tref_report))) # d/dEa_off
 se_kon <- kon_report * se_ln_kon_r                            # first-order
-
-
 
 # --- Summary table ---
 Joint_Fit_Summary <- data.frame(
@@ -619,7 +625,7 @@ R2_CC
 # You can change the heating/cooling rate and see what happens to hysteresis.
 # Your original data will still be plotted on the graph.
 
-T_rate <- 0.5 / 60 # Change the heating (and cooling) rate here in °C/min (converted to seconds)
+T_rate <- 0.9 / 60 # Change the heating (and cooling) rate here in °C/min (converted to seconds)
 
 # Create a Linear Ramp Function:
 make_ramp <- function(T_start, ramp_rate) {
@@ -696,14 +702,21 @@ lines(
 points(HC$Temperature, HC_Alpha, col="red")
 points(CC$Temperature, CC_Alpha, col="blue")
 
+#Plot equilibrium curve from the fitted Tm and DH (infinitely slow ramp)
+Tseq   <- seq(min(HC$Temperature), max(HC$Temperature), length.out = 300)
+Eq_fit <- Eq_alpha_simple(Tseq, p["Tm"], p["DH"])
+lines(Tseq, Eq_fit, col="gray50", lty=2, lwd=1.5)
+
 legend(
   "topright",
   legend = c(
     paste0("Heating: ", heating_rate*60, " °C/min"),
-    paste0("Cooling: ", abs(cooling_rate*60), " °C/min")
+    paste0("Cooling: ", abs(cooling_rate*60), " °C/min"),
+    "Equilibrium (fit)"
   ),
-  col = c("red", "blue"),
-  lwd = 2,
+  col = c("red", "blue", "gray50"),
+  lty=c(1,1,2),
+  lwd = c(2, 2, 1.5),
   bty = "n"
 )
 
