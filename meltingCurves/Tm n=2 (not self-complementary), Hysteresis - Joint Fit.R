@@ -72,9 +72,9 @@ CC <- read.table(file="clipboard", header=TRUE)
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(HC$Temperature,HC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="red")
 
-Lstart <- 43 # start temperature of lower baseline fit
-Lstop <- 47  # stop temperature of lower baseline fit
-Ustart <- 67 # start temperature of upper baseline fit
+Lstart <- 40 # start temperature of lower baseline fit
+Lstop <- 50  # stop temperature of lower baseline fit
+Ustart <- 68 # start temperature of upper baseline fit
 Ustop <- 70  # stop temperature of upper baseline fit
 
 #Isolate and fit the lower baseline:
@@ -104,9 +104,9 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(CC$Temperature,CC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="blue")
 
-Lstart <- 29 # start temperature of lower baseline fit
-Lstop <- 36  # stop temperature of lower baseline fit
-Ustart <- 66 # start temperature of upper baseline fit
+Lstart <- 30 # start temperature of lower baseline fit
+Lstop <- 50  # stop temperature of lower baseline fit
+Ustart <- 68 # start temperature of upper baseline fit
 Ustop <- 70  # stop temperature of upper baseline fit
 
 #Isolate and fit the lower baseline:
@@ -141,6 +141,11 @@ plot(HC$Temperature,
      xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature)),
      ylim=c(min(HC$Abs,CC$Abs),max(HC$Abs,CC$Abs))
      )
+legend("topright",
+       legend = c("Heating data", "Cooling data"),
+       col = c("red", "blue"),
+       pch = c(1, 1), lty = c(NA, NA),
+       lwd = c(NA, NA), bty = "n")
 lines(spline(HC$Temperature, HC_LowerBLfit), col="red")
 lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 points(CC$Temperature,CC$Abs, col="blue")
