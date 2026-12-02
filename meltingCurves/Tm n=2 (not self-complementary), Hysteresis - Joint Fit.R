@@ -4,7 +4,7 @@
 #The bottom of the script allows you to simulate different heating and cooling
 #curve rates to predict the change in hysteresis.
 #Date: Jan 17, 2026
-#Last Updated: 01-Dec-26
+#Last Updated: 02-Dec-26
 #Platform: R-Studio 2026.01.0 Build 392, on R version 4.5.2
 #With Assistance From: ChatGPT Luna 5.6, Claude.AI Sonnet 5
 #External Libraries used: deSolve
@@ -71,10 +71,11 @@ CC <- read.table(file="clipboard", header=TRUE)
 # Heating Curve Baselines first:
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(HC$Temperature,HC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="red")
+legend("topright", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
 
 Lstart <- 40 # start temperature of lower baseline fit
 Lstop <- 50  # stop temperature of lower baseline fit
-Ustart <- 68 # start temperature of upper baseline fit
+Ustart <- 66 # start temperature of upper baseline fit
 Ustop <- 70  # stop temperature of upper baseline fit
 
 #Isolate and fit the lower baseline:
@@ -95,18 +96,16 @@ HC_UpperBLfit <- HC$Temperature * HC_Uslope + HC_Uint
 lines(spline(HC$Temperature, HC_LowerBLfit), col="red")
 lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 
-#Add cooling curve to plot: (comment out or don't run if it's distracting)
-#points(CC$Temperature,CC$Abs, col="blue")
-
 ###### END OF HEATING CURVE BASELINE FITTING HERE ######
 
 # Cooling Curve Baselines next:
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(CC$Temperature,CC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="blue")
+legend("topright", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
 
 Lstart <- 30 # start temperature of lower baseline fit
-Lstop <- 50  # stop temperature of lower baseline fit
-Ustart <- 68 # start temperature of upper baseline fit
+Lstop <- 40  # stop temperature of lower baseline fit
+Ustart <- 67 # start temperature of upper baseline fit
 Ustop <- 70  # stop temperature of upper baseline fit
 
 #Isolate and fit the lower baseline:
@@ -127,9 +126,6 @@ CC_UpperBLfit <- CC$Temperature * CC_Uslope + CC_Uint
 lines(spline(CC$Temperature, CC_LowerBLfit), col="blue")
 lines(spline(CC$Temperature, CC_UpperBLfit), col="blue")
 
-#Add heating curve to plot: (comment out or don't run if it's distracting)
-#points(HC$Temperature,HC$Abs, col="red")
-
 ###### END OF COOLING CURVE BASELINE FITTING HERE ######
 
 #Examine the heating curve and the cooling curve with baselines together:
@@ -141,11 +137,6 @@ plot(HC$Temperature,
      xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature)),
      ylim=c(min(HC$Abs,CC$Abs),max(HC$Abs,CC$Abs))
      )
-legend("topright",
-       legend = c("Heating data", "Cooling data"),
-       col = c("red", "blue"),
-       pch = c(1, 1), lty = c(NA, NA),
-       lwd = c(NA, NA), bty = "n")
 lines(spline(HC$Temperature, HC_LowerBLfit), col="red")
 lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 points(CC$Temperature,CC$Abs, col="blue")
@@ -169,7 +160,13 @@ HC_Alpha <- ((HC_Uint+HC_Uslope*HC$Temperature)-HC$Abs)/((HC_Uint+HC_Uslope*HC$T
 CC_Alpha <- ((CC_Uint+CC_Uslope*CC$Temperature)-CC$Abs)/((CC_Uint+CC_Uslope*CC$Temperature)-(CC_Lint+CC_Lslope*CC$Temperature))
 
 #Examine the normalized curves together:
-plot(HC$Temperature,HC_Alpha,main="Alpha vs. Temperature", xlab="Temperature (°C)", ylab = "α (Fraction of SS in Duplex)", col="red")
+plot(HC$Temperature,
+     HC_Alpha,main="Alpha vs. Temperature", 
+     xlab="Temperature (°C)", 
+     ylab = "α (Fraction of SS in Duplex)", 
+     col="red",
+     xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature))
+     )
 points(CC$Temperature,CC_Alpha, col="blue")
 legend("bottomleft",
        legend = c("Heating data", "Cooling data"),
@@ -178,8 +175,9 @@ legend("bottomleft",
        lwd = c(NA, NA), bty = "n")
 
 #-Does the normalization look good? 
-#-Are the curves roughly parallel? 
+#-Are the curves roughly parallel? (They don't have to be, but it's nice when that happens)
 #-Are the baselines flat?
+#-Do the heating and cooling curves cross each other in the middle? (That's bad news.)
 #-Visually verify that alpha (fraction of SS in Duplex DNA) goes from 1 to 0 as temperature increases.
 #-If for some reason the curves are backwards, change your baseline definitions, or subtract them from 1:
 #HC_Alpha <- 1 - (((HC_Uint+HC_Uslope*HC$Temperature)-HC$Abs)/((HC_Uint+HC_Uslope*HC$Temperature)-(HC_Lint+HC_Lslope*HC$Temperature)))  # Invert HC
@@ -340,13 +338,17 @@ cbind(grid, ssr)   # if ssr barely changes with frac, Ea_off is poorly determine
 # Here are the last guesses I tried from CHECKPOINT 5:
 p0
 # Tm is the temperature at which alpha=0.5 at equilibrium (should be midpoint)
+# -increasing Tm shifts the transitions right.
 # DH controls the width (slope) of the alpha curve at each curve at the transition
+# -increasing the magnitude of DH increases the slope.
 # ln_kref is ln(koff) at Tref; it controls width of hysteresis (smaller = less hysteresis)
 # Ea sets how hysteresis changes with temperature (also controls slope and shape of curve)
+# -When you increase Ea, the hysteresis at the top gets larger.
+# -When you decrease Ea, the hysteresis at the bottom gets larger.
 
 # Manually change the guesses inside the function below for Tm, DH, ln_kref, and Ea_off:
 p0 <- c(Tm = 57.4, DH = -0.54,
-        ln_kref = -5.9, Ea_off = 0.32)
+        ln_kref = -5.8, Ea_off = 0.37)
 
 # Now execute CHECKPOINT 7 (visualize the refined guesses).
 
@@ -449,12 +451,14 @@ points(CC$Temperature, CC_Alpha, col="blue")
 lines(Tseq, Eq_fit, col="gray50", lty=2, lwd=1.5)
 lines(spline(HC$Temperature, HC_joint_pred), col="red", lwd=2)
 lines(spline(CC$Temperature, CC_joint_pred), col="blue", lwd=2)
-legend("topright",
+legend("bottomleft",
        legend = c("Heating data", "Cooling data",
                   "Heating (fit)", "Cooling (fit)", "Equilibrium (fit)"),
        col = c("red", "blue", "red", "blue", "gray50"),
        pch = c(1, 1, NA, NA, NA), lty = c(NA, NA, 1, 1, 2),
        lwd = c(NA, NA, 2, 2, 1.5), bty = "n")
+
+joint_fit$code
 
 # Inspect the output of joint_fit. We are hoping for a $code [1] or [2] ([3] is ok but not great) 
 # Inspect joint_cor.mat, we are hoping for no NaN's and nothing greater than 1.0.
@@ -630,7 +634,7 @@ R2_CC
 # You can change the heating/cooling rate and see what happens to hysteresis.
 # Your original data will still be plotted on the graph.
 
-T_rate <- 0.9 / 60 # Change the heating (and cooling) rate here in °C/min (converted to seconds)
+T_rate <- 0.5 / 60 # Change the heating (and cooling) rate here in °C/min (converted to seconds)
 
 # Create a Linear Ramp Function:
 make_ramp <- function(T_start, ramp_rate) {
@@ -648,8 +652,8 @@ make_ramp <- function(T_start, ramp_rate) {
 p <- joint_fit$estimate
 names(p) <- c("Tm", "DH", "ln_kref", "Ea_off")
 
-# Define temperature ranges:
-T_low <- 40
+# Define temperature ranges for simulation: (change them to what you'd like)
+T_low <- 20
 T_high <- 70
 
 heating_rate <- T_rate     # °C/min
@@ -713,7 +717,7 @@ Eq_fit <- Eq_alpha_simple(Tseq, p["Tm"], p["DH"])
 lines(Tseq, Eq_fit, col="gray50", lty=2, lwd=1.5)
 
 legend(
-  "topright",
+  "bottomleft",
   legend = c(
     paste0("Heating: ", heating_rate*60, " °C/min"),
     paste0("Cooling: ", abs(cooling_rate*60), " °C/min"),
