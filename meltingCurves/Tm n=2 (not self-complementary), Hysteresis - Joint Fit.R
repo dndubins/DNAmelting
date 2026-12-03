@@ -70,7 +70,7 @@ CC <- read.table(file="clipboard", header=TRUE)
 
 # Heating Curve Baselines first:
 #Plot the data to decide start and end temperatures for baseline fitting.
-plot(HC$Temperature,HC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="red")
+plot(HC$Temperature,HC$Abs,main="Heating Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="red")
 legend("topright", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
 
 Lstart <- 40 # start temperature of lower baseline fit
@@ -100,7 +100,7 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 
 # Cooling Curve Baselines next:
 #Plot the data to decide start and end temperatures for baseline fitting.
-plot(CC$Temperature,CC$Abs,main="Absorbance vs. Temperature", xlab="Temperature (°C)", ylab = "OD", col="blue")
+plot(CC$Temperature,CC$Abs,main="Cooling Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="blue")
 legend("topright", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
 
 Lstart <- 30 # start temperature of lower baseline fit
@@ -130,7 +130,7 @@ lines(spline(CC$Temperature, CC_UpperBLfit), col="blue")
 
 #Examine the heating curve and the cooling curve with baselines together:
 plot(HC$Temperature,
-     HC$Abs,main="Absorbance vs. Temperature", 
+     HC$Abs,main="Absorbance vs. Temperature\nExamine Baselines", 
      xlab="Temperature (°C)", 
      ylab = "OD", 
      col="red",
@@ -142,6 +142,11 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 points(CC$Temperature,CC$Abs, col="blue")
 lines(spline(CC$Temperature, CC_LowerBLfit), col="blue")
 lines(spline(CC$Temperature, CC_UpperBLfit), col="blue")
+legend("topright",
+       legend = c("Heating data", "Cooling data"),
+       col = c("red", "blue"),
+       pch = c(1, 1), lty = c(NA, NA),
+       lwd = c(NA, NA), bty = "n")
 
 #NOTE: FINALIZE THE BASELINES before proceeding. This plot needs to be pretty!
 #Do your baselines look like they make sense? If not:
