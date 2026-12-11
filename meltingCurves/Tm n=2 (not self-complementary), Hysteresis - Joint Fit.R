@@ -426,13 +426,7 @@ joint_fit <- nlm(
 joint_fit$estimate   # your 4 globally-fit parameters
 joint_fit # see the results of the joint fit
 
-#Calculate Correlation Matrix: Method 1
-joint_cov.mat <- 2 * joint_fit$minimum / (length(HC_Alpha) + length(CC_Alpha) - 4) * solve(joint_fit$hessian)
-joint_cor.mat <- cov2cor(joint_cov.mat)
-rownames(joint_cor.mat) <- colnames(joint_cor.mat) <- c("Tm","DH","ln_kref","Ea_off")
-joint_cor.mat
-
-#calculate Correlation Matrix: Method 2
+#calculate Correlation Matrix:
 N <- length(HC_Alpha) + length(CC_Alpha)
 P <- length(joint_fit$estimate)
 rss <- joint_fit$minimum
@@ -441,7 +435,14 @@ H <- (joint_fit$hessian + t(joint_fit$hessian)) / 2
 joint_cov.mat <- 2 * sigma2_hat * solve(H)
 joint_se <- sqrt(diag(joint_cov.mat))
 joint_cor.mat <- cov2cor(joint_cov.mat)
+rownames(joint_cor.mat) <- colnames(joint_cor.mat) <- c("Tm","DH","ln_kref","Ea_off")
 joint_cor.mat
+
+#Calculate Correlation Matrix: Backup Method
+#joint_cov.mat <- 2 * joint_fit$minimum / (length(HC_Alpha) + length(CC_Alpha) - 4) * solve(joint_fit$hessian)
+#joint_cor.mat <- cov2cor(joint_cov.mat)
+#rownames(joint_cor.mat) <- colnames(joint_cor.mat) <- c("Tm","DH","ln_kref","Ea_off")
+#joint_cor.mat
 
 joint_se <- sqrt(diag(joint_cov.mat))
 names(joint_se) <- c("Tm","DH","ln_kref","Ea_off")
@@ -495,7 +496,6 @@ Tref_fit    <- Tref            # Tm0 in K, what the fit used. Do NOT overwrite g
 # Select ONE of the following (comment out the other):
 Tref_report <- 55 + 273.15      # common reporting temperature (K)
 #Tref_report <- Tref_fit         # or: report at the temperature used for fitting (Tm0)
-
 
 p <- joint_fit$estimate
 names(p) <- c("Tm","DH","ln_kref","Ea_off")
@@ -553,55 +553,6 @@ se_ln_kon_r <- se_of(c(-DH_J/(R*Tm_K_u^2),                    # d/dTm
                        1e6/R * (1/Tref_fit - 1/Tref_report))) # d/dEa_off
 se_kon <- kon_report * se_ln_kon_r                            # first-order
 
-# --- Summary table ---
-Joint_Fit_Summary <- data.frame(
-  Parameter = c("Tm", "DH",
-                "ln(koff) at Tref (report)", "koff",
-                "ln(kon) at Tref (report)",  "kon",
-                "ln(koff0)", "Ea_off", "ln(kon0)", "Ea_on",
-                "Tref (report)", "Tref (fit)"),
-  Value = unname(c(Tm, DH,
-                   ln_kref_report, koff_report,
-                   ln_kon_report,  kon_report,
-                   ln_k0_off, Ea_off, ln_k0_on, Ea_on,
-                   Tref_report - 273.15, Tref_fit - 273.15)),
-  SE    = c(se_Tm, se_DH,
-            se_ln_kref_r, se_koff,
-            se_ln_kon_r,  se_kon,
-            se_ln_k0_off, se_Ea_off, se_ln_k0_on, se_Ea_on,
-            NA, NA),                      # Tref values are chosen, not fitted
-  Units = c("°C", "kJ/mol",
-            "ln(s^-1)", "s^-1",
-            "ln(M^-1 s^-1)", "M^-1 s^-1",
-            "ln(s^-1)", "kJ/mol", "ln(M^-1 s^-1)", "kJ/mol",
-            "°C", "°C")
-)
-
-# Format each row individually (decimals per row; NA = scientific notation)
-dec <- c(2,   # Tm
-         1,   # DH
-         3,   # ln(koff) at Tref (report)
-         NA,  # koff (scientific)
-         3,   # ln(kon) at Tref (report)
-         NA,  # kon (scientific)
-         3,   # ln(koff0)
-         1,   # Ea_off
-         3,   # ln(kon0)
-         1,   # Ea_on
-         2,   # Tref (report)
-         2)   # Tref (fit)
-
-fmt <- function(v, d, extra = 0) {
-  if (is.na(v)) return("-")
-  if (is.na(d)) formatC(v, format = "e", digits = 3)
-  else          formatC(v, format = "f", digits = d + extra)
-}
-
-Joint_Fit_Summary$Value <- mapply(fmt, Joint_Fit_Summary$Value, dec)
-Joint_Fit_Summary$SE    <- mapply(fmt, Joint_Fit_Summary$SE,    dec, MoreArgs = list(extra = 1))
-
-print(Joint_Fit_Summary, row.names = FALSE, right = TRUE)
-
 #None of these values should be negative:
 eigen(joint_fit$hessian)$values
 # eigenvalues should be comfortably away from zero.
@@ -635,9 +586,6 @@ R2_HC
 # r^2 value of cooling curve fit:
 R2_CC
 
-#Here's the code returned by the fitting routine (hopefully [1] or [2]):
-joint_fit$code
-
 #Here's a colour plot of the correlation matrix (hopefully no off-diagonal elements close to 1 or -1)
 corrplot::corrplot(
   joint_cor.mat,
@@ -647,7 +595,69 @@ corrplot::corrplot(
   tl.col = "black",
   tl.srt = 45
 )
-           
+
+#Calculate the maximum off-diagonal element of the correlation matrix:
+#(This should not be close to 1.0 or -1.0 otherwise parameters are cross-correlated)
+off_vals <- joint_cor.mat[upper.tri(joint_cor.mat)]
+maxcorr <- off_vals[which.max(abs(off_vals))]
+
+# --- Summary table ---
+Joint_Fit_Summary <- data.frame(
+  Parameter = c("Tm", "DH",
+                "ln(koff) at Tref (report)", "koff",
+                "ln(kon) at Tref (report)",  "kon",
+                "ln(koff0)", "Ea_off", "ln(kon0)", "Ea_on",
+                "Tref (report)", "Tref (fit)", "r2 (global)",
+                "r2 (heating)", "r2 (cooling)", "fit code", "maxcorr"),
+  Value = unname(c(Tm, DH,
+                   ln_kref_report, koff_report,
+                   ln_kon_report,  kon_report,
+                   ln_k0_off, Ea_off, ln_k0_on, Ea_on,
+                   Tref_report - 273.15, Tref_fit - 273.15,
+                   R2, R2_HC, R2_CC, joint_fit$code, 
+                   maxcorr)),
+  SE    = c(se_Tm, se_DH,
+            se_ln_kref_r, se_koff,
+            se_ln_kon_r,  se_kon,
+            se_ln_k0_off, se_Ea_off, se_ln_k0_on, se_Ea_on,   # Tref values are chosen, not fitted
+            NA, NA, NA, NA, NA, NA, NA),                      # Batman!
+  Units = c("°C", "kJ/mol",
+            "ln(s^-1)", "s^-1",
+            "ln(M^-1 s^-1)", "M^-1 s^-1",
+            "ln(s^-1)", "kJ/mol", "ln(M^-1 s^-1)", "kJ/mol",
+            "°C", "°C", "", "", "", "", "")
+)
+
+# Format each row individually (decimals per row; NA = scientific notation)
+dec <- c(2,   # Tm
+         1,   # DH
+         3,   # ln(koff) at Tref (report)
+         NA,  # koff (scientific)
+         3,   # ln(kon) at Tref (report)
+         NA,  # kon (scientific)
+         3,   # ln(koff0)
+         1,   # Ea_off
+         3,   # ln(kon0)
+         1,   # Ea_on
+         2,   # Tref (report)
+         2,   # Tref (fit)
+         4,   # r2 (global)
+         4,   # r2 (heating)
+         4,   # r2 (cooling)
+         0,   # fit code
+         3)   # maximum off-diagonal correlation coefficient
+
+fmt <- function(v, d, extra = 0) {
+  if (is.na(v)) return("-")
+  if (is.na(d)) formatC(v, format = "e", digits = 3)
+  else          formatC(v, format = "f", digits = d + extra)
+}
+
+Joint_Fit_Summary$Value <- mapply(fmt, Joint_Fit_Summary$Value, dec)
+Joint_Fit_Summary$SE    <- mapply(fmt, Joint_Fit_Summary$SE,    dec, MoreArgs = list(extra = 1))
+
+print(Joint_Fit_Summary, row.names = FALSE, right = TRUE)
+
 # --- Copy summary table to clipboard, Excel-friendly (tab-delimited) ---
 # Then just click a cell in Excel and press Ctrl+V (Cmd+V on Mac).
 #For PC:
@@ -658,7 +668,6 @@ write.table(Joint_Fit_Summary, file = "clipboard", sep = "\t",
 #            row.names = FALSE, quote = FALSE)
 
 #--------END OF FITTING ROUTINE!----------#
-
 
 #################################################################
 # CHECKPOINT 10: SIMULATING FITS (Not part of fitting routine)  #
