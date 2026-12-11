@@ -73,6 +73,10 @@ CC <- read.table(file="clipboard", header=TRUE)
 plot(HC$Temperature,HC$Abs,main="Heating Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="red")
 legend("topright", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
 
+#Truncate the heating curve data set destructively using this command (set your own limits):
+HC <- subset(HC, Temperature >= 40 & Temperature <= 70)
+#(Re-plot the data using the plot() command above if you like.)
+
 Lstart <- 40 # start temperature of lower baseline fit
 Lstop <- 50  # stop temperature of lower baseline fit
 Ustart <- 66 # start temperature of upper baseline fit
@@ -102,6 +106,10 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(CC$Temperature,CC$Abs,main="Cooling Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="blue")
 legend("topright", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
+
+#Truncate the cooling curve dat destructively using this command (set your own limits):
+CC <- subset(CC, Temperature >= 30 & Temperature <= 70)
+#(Re-plot the data using the plot() command above if you like.)
 
 Lstart <- 30 # start temperature of lower baseline fit
 Lstop <- 40  # stop temperature of lower baseline fit
