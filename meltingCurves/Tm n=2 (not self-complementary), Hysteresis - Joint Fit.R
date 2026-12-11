@@ -29,7 +29,7 @@
 # Truncate long, noisy, and drifting baselines.  #
 ##################################################
 
-#Read in the data (Temperature, Abs)
+#Read in the data (Time, Temperature, Abs)
 #Uncomment the appropriate lines below for your platform.
 #Select the data in Excel, press Ctrl+C, then run the appropriate line.
 
