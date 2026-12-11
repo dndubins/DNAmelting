@@ -14,15 +14,18 @@
 # Time  Temperature   Abs
 # 0 ,    70,         1.39034 (or whatever)
 
-# DNA melting analysis
-# --------------------
+# DNA hysteresis curve melting analysis
+# -------------------------------------
 # 1. Import data
-# 2. Fit baselines
-# 3. Calculate alpha
-# 4. Fit equilibrium parameters
-# 5. Fit cooling kinetics
-# 6. Calculate dependent parameters
-# 7. Plot results
+# 2. Fit and review baselines
+# 3. Calculate and review alpha curves
+# 4. Define model
+# 5. Calculate starting guesses
+# 6. Visualiza starting guesses
+# 7. Refine starting guesses
+# 8. Fit heating and cooling curves (global fit)
+# 9. Plot final fit, and roll up results into table
+# 10. Simulate different heating rates (optional)
 
 ##################################################
 # CHECKPOINT 1: READ IN THE DATA. (USER ACTION)  #
