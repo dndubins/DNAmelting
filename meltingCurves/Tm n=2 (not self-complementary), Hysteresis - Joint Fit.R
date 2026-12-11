@@ -4,10 +4,11 @@
 #The bottom of the script allows you to simulate different heating and cooling
 #curve rates to predict the change in hysteresis.
 #Date: Jan 17, 2026
-#Last Updated: 02-Dec-26
+#Last Updated: 11-Dec-26
 #Platform: R-Studio 2026.01.0 Build 392, on R version 4.5.2
 #With Assistance From: ChatGPT Luna 5.6, Claude.AI Sonnet 5
-#External Libraries used: deSolve
+#External Libraries used: deSolve 
+#(install deSolve from Tools --> Install Packages... before first use)
 #(Tools -> Install Packages -> select deSolve)
 #This program expects three columns of data: (the unit of time is in seconds)
 # Time  Temperature   Abs
@@ -144,7 +145,7 @@ plot(HC$Temperature,
      col="red",
      xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature)),
      ylim=c(min(HC$Abs,CC$Abs),max(HC$Abs,CC$Abs))
-     )
+)
 lines(spline(HC$Temperature, HC_LowerBLfit), col="red")
 lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 points(CC$Temperature,CC$Abs, col="blue")
@@ -158,8 +159,9 @@ legend("topright",
 
 #NOTE: FINALIZE THE BASELINES before proceeding. This plot needs to be pretty!
 #Do your baselines look like they make sense? If not:
-# -Consider going back to CHECKPOINT 1 and truncating the data.
-# -Go back to CHECKPOINT 2 and re-fit the baselines.
+# -Consider going back to CHECKPOINT 2 and truncating the data,
+#  then re-fit the baselines. The curve shape is very sensitive to 
+#  baseline determination.
 
 #################################################################
 # CHECKPOINT 3: Calculate and Review Alpha Curves (USER ACTION) #
@@ -179,7 +181,7 @@ plot(HC$Temperature,
      ylab = "α (Fraction of SS in Duplex)", 
      col="red",
      xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature))
-     )
+)
 points(CC$Temperature,CC_Alpha, col="blue")
 legend("bottomleft",
        legend = c("Heating data", "Cooling data"),
@@ -341,32 +343,8 @@ p0 <- c(Tm = Tm0, DH = DH0,
 p0  # have a look at p0
 cbind(grid, ssr)   # if ssr barely changes with frac, Ea_off is poorly determined
 
-# ---> SKIP CHECKPOINT 6 for now (you will come back to it later). 
-#      On the first pass, proceed directly to CHECKPOINT 7!
-
-######################################################################
-# CHECKPOINT 6: Manual Refinement of Starting Guesses (USER ACTION)  #
-######################################################################
-
-# Here are the last guesses I tried from CHECKPOINT 5:
-p0
-# Tm is the temperature at which alpha=0.5 at equilibrium (should be midpoint)
-# -increasing Tm shifts the transitions right.
-# DH controls the width (slope) of the alpha curve at each curve at the transition
-# -increasing the magnitude of DH increases the slope.
-# ln_kref is ln(koff) at Tref; it controls width of hysteresis (smaller = less hysteresis)
-# Ea sets how hysteresis changes with temperature (also controls slope and shape of curve)
-# -When you increase Ea, the hysteresis at the top gets larger.
-# -When you decrease Ea, the hysteresis at the bottom gets larger.
-
-# Manually change the guesses inside the function below for Tm, DH, ln_kref, and Ea_off:
-p0 <- c(Tm = 57.4, DH = -0.54,
-        ln_kref = -5.8, Ea_off = 0.37)
-
-# Now execute CHECKPOINT 7 (visualize the refined guesses).
-
 ##########################################################
-# CHECKPOINT 7: Visualize Starting Guesses (USER REVIEW) #
+# CHECKPOINT 6: Visualize Starting Guesses (USER REVIEW) #
 ##########################################################
 
 # Visualize the starting guesses before fitting:
@@ -403,8 +381,29 @@ plot_guess <- function(p_guess) {
   invisible(list(HC = HC_guess, CC = CC_guess))
 }
 plot_guess(p0)
+# Here are the starting guesses we just tried from CHECKPOINT 6:
+p0
+# You will be refining these in CHECKPOINT 7, so take note of them.
 
-# Now go back to CHECKPOINT 6, and tweak the guesses until you get a closer fit.
+######################################################################
+# CHECKPOINT 7: Manual Refinement of Starting Guesses (USER ACTION)  #
+######################################################################
+
+# Tm is the temperature at which alpha=0.5 at equilibrium (should be midpoint)
+# -increasing Tm shifts the transitions right.
+# DH controls the width (slope) of the alpha curve at each curve at the transition
+# -increasing the magnitude of DH increases the slope.
+# ln_kref is ln(koff) at Tref; it controls width of hysteresis (smaller = less hysteresis)
+# Ea sets how hysteresis changes with temperature (also controls slope and shape of curve)
+# -When you increase Ea, the hysteresis at the top gets larger.
+# -When you decrease Ea, the hysteresis at the bottom gets larger.
+
+# Manually change the guesses inside the function below for Tm, DH, ln_kref, and Ea_off:
+p0 <- c(Tm = 57.4, DH = -0.54,
+        ln_kref = -5.8, Ea_off = 0.37)
+plot_guess(p0)
+
+# Now repeat CHECKPOINT 7, and tweak the guesses until you get a closer fit.
 # Good starting guesses are very important for the fitting routine to be successful.
 # When you are happy with the fit (close enough), proceed to CHECKPOINT 8.
 
@@ -475,7 +474,7 @@ joint_fit$code
 
 # Inspect the output of joint_fit. We are hoping for a $code [1] or [2] ([3] is ok but not great) 
 # Inspect joint_cor.mat, we are hoping for no NaN's and nothing greater than 1.0.
-# If the fit is poor, go back to CHECKPOINT 6, change your starting guesses, then try
+# If the fit is poor, go back to CHECKPOINT 7, change your starting guesses, then try
 # CHECKPOINT 7 and then CHECKPOINT 8 again.
 # Sometimes it's better to be close, but not bang on with your guesses.
 
@@ -639,6 +638,8 @@ R2_CC
 # --- Copy summary table to clipboard, Excel-friendly (tab-delimited) ---
 # Then just click a cell in Excel and press Ctrl+V (Cmd+V on Mac).
 
+joint_fit$code
+
 #For PC:
 write.table(Joint_Fit_Summary, file = "clipboard", sep = "\t",
             row.names = FALSE, quote = FALSE)
@@ -646,7 +647,7 @@ write.table(Joint_Fit_Summary, file = "clipboard", sep = "\t",
 #For MacOS:
 #write.table(Joint_Fit_Summary, file = pipe("pbcopy"), sep = "\t",
 #            row.names = FALSE, quote = FALSE)
-           
+
 #--------END OF FITTING ROUTINE!----------#
 
 
