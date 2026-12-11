@@ -656,6 +656,10 @@ fmt <- function(v, d, extra = 0) {
 Joint_Fit_Summary$Value <- mapply(fmt, Joint_Fit_Summary$Value, dec)
 Joint_Fit_Summary$SE    <- mapply(fmt, Joint_Fit_Summary$SE,    dec, MoreArgs = list(extra = 1))
 
+#Print starting guesses for tracking purposes (if you want to re-fit later?)
+p0
+
+#Print final summary table:
 print(Joint_Fit_Summary, row.names = FALSE, right = TRUE)
 
 # --- Copy summary table to clipboard, Excel-friendly (tab-delimited) ---
