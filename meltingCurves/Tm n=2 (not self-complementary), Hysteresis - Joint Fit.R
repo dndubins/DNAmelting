@@ -635,15 +635,24 @@ R2_HC
 # r^2 value of cooling curve fit:
 R2_CC
 
-# --- Copy summary table to clipboard, Excel-friendly (tab-delimited) ---
-# Then just click a cell in Excel and press Ctrl+V (Cmd+V on Mac).
-
+#Here's the code returned by the fitting routine (hopefully [1] or [2]):
 joint_fit$code
 
+#Here's a colour plot of the correlation matrix (hopefully no off-diagonal elements close to 1 or -1)
+corrplot::corrplot(
+  joint_cor.mat,
+  method = "color",
+  type = "upper",
+  addCoef.col = "black",
+  tl.col = "black",
+  tl.srt = 45
+)
+           
+# --- Copy summary table to clipboard, Excel-friendly (tab-delimited) ---
+# Then just click a cell in Excel and press Ctrl+V (Cmd+V on Mac).
 #For PC:
 write.table(Joint_Fit_Summary, file = "clipboard", sep = "\t",
             row.names = FALSE, quote = FALSE)
-
 #For MacOS:
 #write.table(Joint_Fit_Summary, file = pipe("pbcopy"), sep = "\t",
 #            row.names = FALSE, quote = FALSE)
