@@ -628,7 +628,8 @@ Joint_Fit_Summary <- data.frame(
             "ln(s^-1)", "s^-1",
             "ln(M^-1 s^-1)", "M^-1 s^-1",
             "ln(s^-1)", "kJ/mol", "ln(M^-1 s^-1)", "kJ/mol",
-            "°C", "°C", "", "", "", "", "")
+            "°C", "°C", "(goodness of fit)", "(goodness of fit)", 
+            "(goodness of fit)", "(goodness of fit)", "(goodness of fit)")
 )
 
 # Format each row individually (decimals per row; NA = scientific notation)
