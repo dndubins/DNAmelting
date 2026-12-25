@@ -79,7 +79,7 @@ HC <- HC_source # make a local copy
 plot(HC$Temperature,HC$Abs,main="Heating Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="red")
 legend("right", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
 
-#Truncate the heating curve data set destructively using this command (set your own limits):
+#Truncate the heating curve data set using this command (set your own limits):
 HC <- subset(HC, Temperature >= 40 & Temperature <= 70)
 #(Re-plot the data using the plot() command above if you like.)
 
@@ -114,7 +114,7 @@ CC <- CC_source # make a local copy
 plot(CC$Temperature,CC$Abs,main="Cooling Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="blue")
 legend("right", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
 
-#Truncate the cooling curve dat destructively using this command (set your own limits):
+#Truncate the cooling curve data using this command (set your own limits):
 CC <- subset(CC, Temperature >= 30 & Temperature <= 70)
 #(Re-plot the data using the plot() command above if you like.)
 
