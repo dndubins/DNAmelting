@@ -634,7 +634,7 @@ Joint_Fit_Summary <- data.frame(
             "ln(s^-1)", "kJ/mol", "ln(M^-1 s^-1)", "kJ/mol",
             "°C", "°C", "(goodness of fit)", "(goodness of fit)", 
             "(goodness of fit)", "(goodness of fit)", "(goodness of fit)",
-            "°C (hysteresis width @ α=0.5)", "°C (hysteresis width @ α=0.5)", "°C/min", "°C/min")
+            "°C (width @ α=0.5)", "°C (width @ α=0.5)", "°C/min", "°C/min")
 )
 
 # Format each row individually (decimals per row; NA = scientific notation)
