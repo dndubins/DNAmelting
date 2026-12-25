@@ -7,9 +7,10 @@
 #Last Updated: 24-Dec-26
 #Platform: R-Studio 2026.01.0 Build 392, on R version 4.5.2
 #With Assistance From: ChatGPT Luna 5.6, Claude.AI Sonnet 5
-#External Libraries used: deSolve 
+#External Libraries used: deSolve, corrplot 
 #(install deSolve from Tools --> Install Packages... before first use)
 #(Tools -> Install Packages -> select deSolve)
+#Follow the same installation procedure with "corrplot" package.
 #This program expects three columns of data: (the unit of time is in seconds)
 # Time  Temperature   Abs
 # 0 ,    70,         1.39034 (or whatever)
