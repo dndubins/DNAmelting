@@ -75,7 +75,7 @@ CC <- read.table(file="clipboard", header=TRUE)
 # Heating Curve Baselines first:
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(HC$Temperature,HC$Abs,main="Heating Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="red")
-legend("topright", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
+legend("right", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
 
 #Truncate the heating curve data set destructively using this command (set your own limits):
 HC <- subset(HC, Temperature >= 40 & Temperature <= 70)
@@ -109,7 +109,7 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 # Cooling Curve Baselines next:
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(CC$Temperature,CC$Abs,main="Cooling Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="blue")
-legend("topright", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
+legend("right", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
 
 #Truncate the cooling curve dat destructively using this command (set your own limits):
 CC <- subset(CC, Temperature >= 30 & Temperature <= 70)
@@ -154,7 +154,7 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 points(CC$Temperature,CC$Abs, col="blue")
 lines(spline(CC$Temperature, CC_LowerBLfit), col="blue")
 lines(spline(CC$Temperature, CC_UpperBLfit), col="blue")
-legend("topright",
+legend("right",
        legend = c("Heating data", "Cooling data"),
        col = c("red", "blue"),
        pch = c(1, 1), lty = c(NA, NA),
@@ -186,7 +186,7 @@ plot(HC$Temperature,
      xlim=c(min(HC$Temperature,CC$Temperature),max(HC$Temperature,CC$Temperature))
 )
 points(CC$Temperature,CC_Alpha, col="blue")
-legend("bottomleft",
+legend("topright",
        legend = c("Heating data", "Cooling data"),
        col = c("red", "blue"),
        pch = c(1, 1), lty = c(NA, NA),
