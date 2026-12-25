@@ -41,16 +41,16 @@
 #Import the Heating Curve:
 #=========================
 #For PC:
-HC <- read.table(file="clipboard", header=TRUE)
+HC_source <- read.table(file="clipboard", header=TRUE)
 #For MacOS:
-#HC <- read.table(pipe("pbpaste"), header=TRUE)
+#HC_source <- read.table(pipe("pbpaste"), header=TRUE)
 
 #Import the Cooling Curve:
 #=========================
 #For PC:
-CC <- read.table(file="clipboard", header=TRUE)
+CC_source <- read.table(file="clipboard", header=TRUE)
 #For MacOS:
-#CC <- read.table(pipe("pbpaste"), header=TRUE)
+#CC_source <- read.table(pipe("pbpaste"), header=TRUE)
 
 ##################################################
 # CHECKPOINT 2: FIT THE BASELINES. (USER ACTION) #
@@ -74,6 +74,7 @@ CC <- read.table(file="clipboard", header=TRUE)
 #Fitting the lower and upper baselines in R-project:
 
 # Heating Curve Baselines first:
+HC <- HC_source # make a local copy
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(HC$Temperature,HC$Abs,main="Heating Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="red")
 legend("right", legend = "Heating data", col = "red", pch = 1, lty = NA, lwd = NA, bty = "n")
@@ -108,6 +109,7 @@ lines(spline(HC$Temperature, HC_UpperBLfit), col="red")
 ###### END OF HEATING CURVE BASELINE FITTING HERE ######
 
 # Cooling Curve Baselines next:
+CC <- CC_source # make a local copy
 #Plot the data to decide start and end temperatures for baseline fitting.
 plot(CC$Temperature,CC$Abs,main="Cooling Curve Absorbance vs. Temperature\nBaseline Fitting", xlab="Temperature (°C)", ylab = "OD", col="blue")
 legend("right", legend = "Cooling data", col = "blue", pch = 1, lty = NA, lwd = NA, bty = "n")
