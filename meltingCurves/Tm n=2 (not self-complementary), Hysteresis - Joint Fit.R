@@ -512,10 +512,6 @@ Ea_off  <- p["Ea_off"]*1000
 
 # --- Derived kinetic/thermodynamic parameters ---
 
-# --- ln(koff) and ln(kon) at Tref (fit) ---
-ln_koff_fit <- unname(ln_kref)    # fitted directly at Tref_fit
-ln_kon_fit  <- unname(ln_k0_on - Ea_on*1000/(R*Tref_fit))
-
 # Tref-independent intercept, using the Tref the fit was actually done at
 ln_k0_off <- unname(ln_kref + Ea_off*1000/(R*Tref_fit))
 # ln(koff) at the common reporting temperature
@@ -528,6 +524,10 @@ Ea_on <- unname(DH + Ea_off)
 # ln(kon) = ln(Keq) + ln(koff), combining the Keq_gen and koff Arrhenius forms
 Tm_K <- Tm + 273.15
 ln_k0_on <- unname(log(4/Ct) + DH*1000/(R*Tm_K) + ln_k0_off)
+
+# --- ln(koff) and ln(kon) at Tref (fit) ---
+ln_koff_fit <- unname(ln_kref)    # fitted directly at Tref_fit
+ln_kon_fit  <- unname(ln_k0_on - Ea_on*1000/(R*Tref_fit))
 
 # --- Summary Table Setup ---
 
