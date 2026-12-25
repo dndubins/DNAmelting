@@ -612,25 +612,29 @@ Joint_Fit_Summary <- data.frame(
                 "ln(kon) at Tref (report)",  "kon",
                 "ln(koff0)", "Ea_off", "ln(kon0)", "Ea_on",
                 "Tref (report)", "Tref (fit)", "r2 (global)",
-                "r2 (heating)", "r2 (cooling)", "fit code", "maxcorr"),
+                "r2 (heating)", "r2 (cooling)", "fit code", "maxcorr",
+                "dT-half (observed)", "dT-half (model)",
+                "heating rate", "cooling rate"),
   Value = unname(c(Tm, DH,
                    ln_kref_report, koff_report,
                    ln_kon_report,  kon_report,
                    ln_k0_off, Ea_off, ln_k0_on, Ea_on,
                    Tref_report - 273.15, Tref_fit - 273.15,
                    R2, R2_HC, R2_CC, joint_fit$code, 
-                   maxcorr)),
+                   maxcorr,dT_obs, dT_mod,
+                   60 * ramp_rate(HC), 60 * ramp_rate(CC))),
   SE    = c(se_Tm, se_DH,
             se_ln_kref_r, se_koff,
             se_ln_kon_r,  se_kon,
             se_ln_k0_off, se_Ea_off, se_ln_k0_on, se_Ea_on,   # Tref values are chosen, not fitted
-            NA, NA, NA, NA, NA, NA, NA),                      # Batman!
+            NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA),      # Batman!
   Units = c("°C", "kJ/mol",
             "ln(s^-1)", "s^-1",
             "ln(M^-1 s^-1)", "M^-1 s^-1",
             "ln(s^-1)", "kJ/mol", "ln(M^-1 s^-1)", "kJ/mol",
             "°C", "°C", "(goodness of fit)", "(goodness of fit)", 
-            "(goodness of fit)", "(goodness of fit)", "(goodness of fit)")
+            "(goodness of fit)", "(goodness of fit)", "(goodness of fit)",
+            "°C (hysteresis width @ α=0.5)", "°C (hysteresis width @ α=0.5)", "°C/min", "°C/min")
 )
 
 # Format each row individually (decimals per row; NA = scientific notation)
@@ -650,7 +654,12 @@ dec <- c(2,   # Tm
          4,   # r2 (heating)
          4,   # r2 (cooling)
          0,   # fit code
-         3)   # maximum off-diagonal correlation coefficient
+         3,   # maximum off-diagonal correlation coefficient
+         2,   # dT-half (observed) - This is the width of hysteresis at alpha=0.5
+         2,   # dT-half (model)
+         2,   # heating rate
+         2    # cooling rate
+)
 
 fmt <- function(v, d, extra = 0) {
   if (is.na(v)) return("-")
