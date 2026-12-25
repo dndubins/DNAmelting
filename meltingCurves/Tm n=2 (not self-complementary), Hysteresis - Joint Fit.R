@@ -633,7 +633,7 @@ Joint_Fit_Summary <- data.frame(
                 "ln(koff) at Tref (fit)", "ln(koff) at Tref (report)", "koff",
                 "ln(kon) at Tref (fit)", "ln(kon) at Tref (report)",  "kon",
                 "ln(koff0)", "Ea_off", "ln(kon0)", "Ea_on",
-                "Tref (report)", "Tref (fit)",
+                "Tref (fit)", "Tref (report)",
                 "dT-half (observed)", "dT-half (model)",
                 "heating rate", "cooling rate",
                 "r2 (global)", "r2 (heating)", "r2 (cooling)", "fit code", "maxcorr"
@@ -642,7 +642,7 @@ Joint_Fit_Summary <- data.frame(
                    ln_koff_fit, ln_kref_report, koff_report,
                    ln_kon_fit, ln_kon_report,  kon_report,
                    ln_k0_off, Ea_off, ln_k0_on, Ea_on,
-                   Tref_report - 273.15, Tref_fit - 273.15, dT_obs, dT_mod,
+                   Tref_fit - 273.15, Tref_report - 273.15, dT_obs, dT_mod,
                    60 * ramp_rate(HC), 60 * ramp_rate(CC),
                    R2, R2_HC, R2_CC, joint_fit$code, 
                    maxcorr)
